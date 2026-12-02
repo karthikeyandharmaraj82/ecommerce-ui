@@ -1,3 +1,4 @@
+import PriceTag from '../components/PriceTag';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -43,9 +44,7 @@ export default function ProductDetailPage() {
         </Typography>
         {product.categoryName && <Chip label={product.categoryName} sx={{ my: 1 }} />}
         <Typography sx={{ my: 2 }}>{product.description}</Typography>
-        <Typography variant="h5" sx={{ color: '#ff5a5f', fontWeight: 700 }}>
-          ${product.price.toFixed(2)}
-        </Typography>
+        <PriceTag product={product} variant="h5" />
         <Typography sx={{ my: 1 }}>
           {product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
         </Typography>
@@ -64,7 +63,7 @@ export default function ProductDetailPage() {
           <Button
             variant="contained"
             disabled={product.stock === 0}
-            sx={{ bgcolor: '#1a1a2e' }}
+           
             onClick={() => {
               addItem(product, quantity);
               toast.success(`${product.name} added to cart`);

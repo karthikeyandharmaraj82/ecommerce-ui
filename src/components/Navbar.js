@@ -16,7 +16,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 export default function Navbar() {
   const { totalItems } = useCart();
-  const { isAuthenticated, customer, logout } = useAuth();
+  const { isAuthenticated, customer, logout, isBusiness } = useAuth();
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState(null);
 
@@ -27,13 +27,13 @@ export default function Navbar() {
   }
 
   return (
-    <AppBar position="static" sx={{ bgcolor: '#1a1a2e' }}>
+    <AppBar position="static">
       <Toolbar sx={{ justifyContent: 'space-between' }}>
         <Typography
           component={Link}
           to="/"
           variant="h6"
-          sx={{ color: '#fff', textDecoration: 'none', fontWeight: 700 }}
+          sx={{ color: 'primary.main', textDecoration: 'none', fontWeight: 700 }}
         >
           ShopEasy
         </Typography>
@@ -44,28 +44,36 @@ export default function Navbar() {
               <Button
                 startIcon={<AccountCircleIcon />}
                 onClick={(e) => setAnchorEl(e.currentTarget)}
-                sx={{ color: '#fff' }}
+                color="inherit"
               >
                 {customer?.fullName?.split(' ')[0] || 'My Account'}
               </Button>
               <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={() => setAnchorEl(null)}>
-                <MenuItem component={Link} to="/account" onClick={() => setAnchorEl(null)}>
-                  My Account
-                </MenuItem>
+                {isBusiness ? (
+                  <MenuItem component={Link} to="/business" onClick={() => setAnchorEl(null)}>
+                    Order Management
+                  </MenuItem>
+                ) : (
+                  <MenuItem component={Link} to="/account" onClick={() => setAnchorEl(null)}>
+                    My Account
+                  </MenuItem>
+                )}
                 <MenuItem onClick={handleLogout}>Log out</MenuItem>
               </Menu>
             </>
           ) : (
-            <Button component={Link} to="/login" startIcon={<AccountCircleIcon />} sx={{ color: '#fff' }}>
+            <Button component={Link} to="/login" startIcon={<AccountCircleIcon />} color="inherit">
               My Account
             </Button>
           )}
 
-          <IconButton component={Link} to="/cart" sx={{ color: '#fff' }}>
-            <Badge badgeContent={totalItems} color="error">
-              <ShoppingCartIcon />
-            </Badge>
-          </IconButton>
+          {!isBusiness && (
+            <IconButton component={Link} to="/cart" color="inherit">
+              <Badge badgeContent={totalItems} color="error">
+                <ShoppingCartIcon />
+              </Badge>
+            </IconButton>
+          )}
         </Box>
       </Toolbar>
     </AppBar>

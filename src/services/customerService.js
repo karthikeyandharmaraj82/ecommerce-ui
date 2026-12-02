@@ -40,6 +40,36 @@ class CustomerService {
     return apiFetch('/api/customers/me/orders');
   }
 
+  static async getReturns() {
+    return apiFetch('/api/customers/me/returns');
+  }
+
+  static async createReturn({ orderId, reason, comment }) {
+    return apiFetch('/api/customers/me/returns', {
+      method: 'POST',
+      body: JSON.stringify({ orderId, reason, comment }),
+    });
+  }
+
+  static async cancelReturn(id) {
+    return apiFetch(`/api/customers/me/returns/${id}`, { method: 'DELETE' });
+  }
+
+  static async getSettings() {
+    return apiFetch('/api/customers/me/settings');
+  }
+
+  static async updateSettings(settings) {
+    return apiFetch('/api/customers/me/settings', {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    });
+  }
+
+  static async cancelOrder(id) {
+    return apiFetch(`/api/customers/me/orders/${id}/cancel`, { method: 'POST' });
+  }
+
   static async getOrder(id) {
     return apiFetch(`/api/customers/me/orders/${id}`);
   }

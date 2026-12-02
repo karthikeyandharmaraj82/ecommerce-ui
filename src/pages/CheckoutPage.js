@@ -13,6 +13,7 @@ import CardContent from '@mui/material/CardContent';
 import AddressFormDialog from '../components/AddressFormDialog';
 import OrderService from '../services/orderService';
 import CustomerService from '../services/customerService';
+import { PAYMENT_OPTIONS } from '../utils/accountStore';
 import { useCart } from '../contexts/CartContext';
 
 function AddressOption({ address }) {
@@ -47,6 +48,7 @@ export default function CheckoutPage() {
   const [billingSameAsShipping, setBillingSameAsShipping] = useState(true);
   const [billingAddressId, setBillingAddressId] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('COD');
   const [submitting, setSubmitting] = useState(false);
 
   function loadAddresses() {
@@ -62,6 +64,12 @@ export default function CheckoutPage() {
   }
 
   useEffect(loadAddresses, []);
+
+  useEffect(() => {
+    CustomerService.getSettings()
+      .then((s) => setPaymentMethod(s.defaultPaymentMethod))
+      .catch(() => {});
+  }, []);
 
   async function handleAddAddress(form) {
     try {
@@ -81,13 +89,19 @@ export default function CheckoutPage() {
     }
     setSubmitting(true);
     try {
-      const order = await OrderService.placeOrder({
+      const placed = await OrderService.placeOrder({
         shippingAddressId: Number(shippingAddressId),
         billingAddressId: billingSameAsShipping ? Number(shippingAddressId) : Number(billingAddressId),
+        paymentMethod,
         items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       });
       clearCart();
-      navigate(`/orders/${order.id}`);
+      if (placed.length === 1) {
+        navigate(`/orders/${placed[0].id}`);
+      } else {
+        toast.info(`Your items ship from ${placed.length} sellers, so they were placed as ${placed.length} separate orders.`);
+        navigate('/account', { state: { tab: 2 } });
+      }
     } catch (err) {
       toast.error(err.message || 'Failed to place order.');
     } finally {
@@ -162,6 +176,34 @@ export default function CheckoutPage() {
                 ))}
             </CardContent>
           </Card>
+
+          <Card variant="outlined" sx={{ mb: 3 }}>
+            <CardContent>
+              <Typography variant="h6" sx={{ mb: 1 }}>
+                Payment method
+              </Typography>
+              <RadioGroup value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
+                {PAYMENT_OPTIONS.map((opt) => (
+                  <FormControlLabel
+                    key={opt.value}
+                    value={opt.value}
+                    control={<Radio />}
+                    label={
+                      <Box>
+                        <Typography variant="body2" fontWeight={600}>
+                          {opt.label}
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                          {opt.description}
+                        </Typography>
+                      </Box>
+                    }
+                    sx={{ alignItems: 'flex-start', mb: 1 }}
+                  />
+                ))}
+              </RadioGroup>
+            </CardContent>
+          </Card>
         </>
       )}
 
@@ -170,7 +212,7 @@ export default function CheckoutPage() {
       </Typography>
       <Button
         variant="contained"
-        sx={{ bgcolor: '#1a1a2e' }}
+       
         disabled={submitting || loadingAddresses || shippingOptions.length === 0}
         onClick={handlePlaceOrder}
       >

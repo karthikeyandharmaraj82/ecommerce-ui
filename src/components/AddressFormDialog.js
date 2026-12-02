@@ -93,7 +93,7 @@ export default function AddressFormDialog({ open, address, onClose, onSave }) {
         </DialogContent>
         <DialogActions>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" variant="contained" sx={{ bgcolor: '#1a1a2e' }} disabled={submitting}>
+          <Button type="submit" variant="contained" disabled={submitting}>
             {submitting ? 'Saving...' : 'Save address'}
           </Button>
         </DialogActions>

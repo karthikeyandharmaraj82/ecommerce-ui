@@ -6,6 +6,7 @@ import CardMedia from '@mui/material/CardMedia';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
+import PriceTag from './PriceTag';
 import { useCart } from '../contexts/CartContext';
 
 export default function ProductCard({ product }) {
@@ -24,9 +25,7 @@ export default function ProductCard({ product }) {
           <Typography variant="subtitle1" fontWeight={600} noWrap>
             {product.name}
           </Typography>
-          <Typography variant="h6" sx={{ color: '#ff5a5f' }}>
-            ${product.price.toFixed(2)}
-          </Typography>
+          <PriceTag product={product} />
         </CardContent>
       </CardActionArea>
       <CardContent sx={{ pt: 0, mt: 'auto' }}>
@@ -35,7 +34,7 @@ export default function ProductCard({ product }) {
           variant="contained"
           disabled={product.stock === 0}
           onClick={handleAddToCart}
-          sx={{ bgcolor: '#1a1a2e' }}
+         
         >
           {product.stock === 0 ? 'Out of stock' : 'Add to cart'}
         </Button>

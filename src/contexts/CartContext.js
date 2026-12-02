@@ -1,3 +1,4 @@
+import ProductService from '../services/productService';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const CartContext = createContext(null);
@@ -19,6 +20,20 @@ export function CartProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
+  // Prices can change (discounts start/end) while an item sits in the cart: refresh once on load.
+  useEffect(() => {
+    if (items.length === 0) return;
+    Promise.all(items.map((i) => ProductService.getProduct(i.productId).catch(() => null))).then((fresh) => {
+      setItems((prev) =>
+        prev.map((i) => {
+          const p = fresh.find((x) => x && x.id === i.productId);
+          return p ? { ...i, price: p.discountedPrice ?? p.price } : i;
+        })
+      );
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function addItem(product, quantity = 1) {
     setItems((prev) => {
       const existing = prev.find((i) => i.productId === product.id);
@@ -32,7 +47,7 @@ export function CartProvider({ children }) {
         {
           productId: product.id,
           name: product.name,
-          price: product.price,
+          price: product.discountedPrice ?? product.price,
           imageUrl: product.imageUrl,
           quantity,
         },

@@ -86,7 +86,7 @@ export default function CartPage() {
         <Typography variant="h5" fontWeight={700}>
           Total: ${totalPrice.toFixed(2)}
         </Typography>
-        <Button variant="contained" sx={{ bgcolor: '#1a1a2e' }} onClick={() => navigate('/checkout')}>
+        <Button variant="contained" onClick={() => navigate('/checkout')}>
           Proceed to checkout
         </Button>
       </Box>

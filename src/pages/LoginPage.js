@@ -22,8 +22,9 @@ export default function LoginPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await login(form);
-      const redirectTo = location.state?.from?.pathname || '/account';
+      const user = await login(form);
+      const redirectTo =
+        user.role === 'BUSINESS' ? '/business' : location.state?.from?.pathname || '/account';
       navigate(redirectTo, { replace: true });
     } catch (err) {
       toast.error(err.message || 'Login failed.');
@@ -54,7 +55,7 @@ export default function LoginPage() {
           onChange={handleChange}
           required
         />
-        <Button type="submit" variant="contained" sx={{ bgcolor: '#1a1a2e' }} disabled={submitting}>
+        <Button type="submit" variant="contained" disabled={submitting}>
           {submitting ? 'Logging in...' : 'Log in'}
         </Button>
       </Box>

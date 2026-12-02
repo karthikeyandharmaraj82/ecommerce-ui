@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import Box from '@mui/material/Box';
 import Tabs from '@mui/material/Tabs';
@@ -16,6 +17,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import AddressFormDialog from '../components/AddressFormDialog';
 import CustomerService from '../services/customerService';
+import { ReturnsTab, SettingsTab, PaymentSettingsTab } from '../components/AccountExtras';
 import { useAuth } from '../contexts/AuthContext';
 
 function ProfileTab() {
@@ -55,7 +57,7 @@ function ProfileTab() {
         value={form.phone}
         onChange={(e) => setForm({ ...form, phone: e.target.value })}
       />
-      <Button type="submit" variant="contained" sx={{ bgcolor: '#1a1a2e' }} disabled={submitting}>
+      <Button type="submit" variant="contained" disabled={submitting}>
         {submitting ? 'Saving...' : 'Save changes'}
       </Button>
     </Box>
@@ -177,6 +179,7 @@ function AddressesTab() {
 
 const STATUS_COLORS = {
   PLACED: 'default',
+  ACCEPTED: 'info',
   PAID: 'info',
   SHIPPED: 'primary',
   DELIVERED: 'success',
@@ -187,12 +190,24 @@ function OrdersTab() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  function loadOrders() {
     CustomerService.getOrders()
       .then(setOrders)
       .catch(() => toast.error('Could not load order history.'))
       .finally(() => setLoading(false));
-  }, []);
+  }
+
+  useEffect(loadOrders, []);
+
+  async function handleCancel(id) {
+    try {
+      await CustomerService.cancelOrder(id);
+      toast.success('Order cancelled');
+      loadOrders();
+    } catch (err) {
+      toast.error(err.message || 'Could not cancel order.');
+    }
+  }
 
   if (loading) return <Typography>Loading orders...</Typography>;
   if (orders.length === 0) return <Typography>You haven't placed any orders yet.</Typography>;
@@ -217,6 +232,16 @@ function OrdersTab() {
             <Typography variant="subtitle2" sx={{ mt: 1 }}>
               Total: ${order.totalAmount.toFixed(2)}
             </Typography>
+            {order.statusNote && (
+              <Typography variant="body2" color="text.secondary">
+                Note: {order.statusNote}
+              </Typography>
+            )}
+            {order.status === 'PLACED' && (
+              <Button size="small" color="error" sx={{ mt: 1 }} onClick={() => handleCancel(order.id)}>
+                Cancel order
+              </Button>
+            )}
           </CardContent>
         </Card>
       ))}
@@ -225,21 +250,28 @@ function OrdersTab() {
 }
 
 export default function MyAccountPage() {
-  const [tab, setTab] = useState(0);
+  const location = useLocation();
+  const [tab, setTab] = useState(location.state?.tab ?? 0);
 
   return (
     <Box>
       <Typography variant="h4" sx={{ mb: 3 }}>
         My Account
       </Typography>
-      <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ mb: 3 }}>
+      <Tabs value={tab} onChange={(e, v) => setTab(v)} variant="scrollable" scrollButtons="auto" sx={{ mb: 3 }}>
         <Tab label="Profile" />
         <Tab label="Addresses" />
         <Tab label="Order History" />
+        <Tab label="Returns & Refunds" />
+        <Tab label="Payment Settings" />
+        <Tab label="Account Settings" />
       </Tabs>
       {tab === 0 && <ProfileTab />}
       {tab === 1 && <AddressesTab />}
       {tab === 2 && <OrdersTab />}
+      {tab === 3 && <ReturnsTab />}
+      {tab === 4 && <PaymentSettingsTab />}
+      {tab === 5 && <SettingsTab />}
     </Box>
   );
 }

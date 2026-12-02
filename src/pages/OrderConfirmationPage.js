@@ -31,6 +31,9 @@ export default function OrderConfirmationPage() {
       <Typography variant="h4">Thank you, {order.customerName}!</Typography>
       <Typography>Your order #{order.id} has been placed.</Typography>
       <Typography>Status: {order.status}</Typography>
+      {order.paymentMethod && (
+        <Typography>Payment: {String(order.paymentMethod).replace(/_/g, ' ')}</Typography>
+      )}
 
       <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
         <Box>

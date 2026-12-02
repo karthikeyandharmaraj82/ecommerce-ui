@@ -57,6 +57,7 @@ export function AuthProvider({ children }) {
   const value = {
     customer,
     isAuthenticated: Boolean(customer && getToken()),
+    isBusiness: customer?.role === 'BUSINESS',
     register,
     login,
     logout,

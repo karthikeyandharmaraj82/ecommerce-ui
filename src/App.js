@@ -8,6 +8,7 @@ import CheckoutPage from './pages/CheckoutPage';
 import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import BusinessDashboardPage from './pages/BusinessDashboardPage';
 import MyAccountPage from './pages/MyAccountPage';
 import './App.css';
 
@@ -22,6 +23,14 @@ function App() {
           <Route path="/cart" element={<CartPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/business"
+            element={
+              <ProtectedRoute role="BUSINESS">
+                <BusinessDashboardPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/account"
             element={
